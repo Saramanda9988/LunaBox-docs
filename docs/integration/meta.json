@@ -1,7 +1,8 @@
 {
   "title": "外部接入",
   "pages": [
-    "download-via-protocol"
+    "download-via-protocol",
+    "agent-setup"
   ],
   "defaultOpen": true
 }

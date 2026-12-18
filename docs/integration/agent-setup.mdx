@@ -1,0 +1,101 @@
+---
+title: 配置插件开发与发布环境
+description: 让 AI 编程助手安装并验证 LunaBox 插件开发工具、Umbra 发布工具和配套技能，或在终端手动完成配置。
+---
+
+## 交给 AI 编程助手
+
+复制这段提示词，发送给能访问网页并执行终端命令的编程助手。
+
+<div className="[&_pre]:w-full [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere">
+
+```text
+请按照这份指南安装并验证 LunaBox 插件开发和 Umbra 市场发布所需的 CLI 与助手技能。
+https://box.lunarain.top/integration/agent-setup/
+保持项目文件原样，登录和发布等我另行授权。
+```
+
+<details>
+<summary>助手无法读取网页时，复制这份完整提示词</summary>
+
+```text
+请帮我配置 LunaBox 插件开发和 Umbra 市场发布环境。
+先检查 Node.js、npm 和 Git，补齐缺少的工具。请使用 22.20.0 或更高版本的 Node.js LTS。
+复用可用的工具，通过 npm 全局安装缺少的 lunabox 和 @umbrae-lab/cli，保留可选依赖。
+使用 Vercel Skills 为当前助手全局安装缺少的技能。
+从 Saramanda9988/LunaBox-plugins 安装 lunabox-plugin 技能，
+从 umbrae-lab/umbra-sdk 安装 umbra-cli 技能。
+如果 npm 官方源连接失败，请仅为本次命令添加 --registry=https://registry.npmmirror.com 参数。
+运行 lunabox-plugin --help 和 umbra --version，检查当前助手的全局技能列表。
+请报告验证结果，保持项目文件原样，登录和发布等我另行授权。
+```
+
+</details>
+
+</div>
+
+## 安装命令行工具
+
+先检查本机环境。两个 CLI 要求 Node.js 18 或更高版本，安装助手技能需要 **Node.js 22.20.0 或更高版本**。首次安装建议选择符合要求的 [Node.js LTS](https://nodejs.org/zh-cn/download) 并安装 [Git](https://git-scm.com/downloads)。
+
+```bash
+node --version
+npm --version
+git --version
+```
+
+先运行 `lunabox-plugin --help` 和 `umbra --version`。如果两个工具都能运行，跳到[安装助手技能](#安装助手技能)。如果只缺少一个工具，请在安装命令中仅保留对应的包名。
+
+| npm 包 | 终端命令 | 用途 |
+| --- | --- | --- |
+| `lunabox` | `lunabox-plugin` | 创建项目、预览插件并打包成 ZIP |
+| `@umbrae-lab/cli` | `umbra` | 校验插件包并向 Umbra 市场提交版本 |
+
+```bash
+npm install --global --include=optional lunabox @umbrae-lab/cli
+```
+
+Umbra 通过可选依赖安装适合当前系统和处理器的程序，请保留 `--include=optional`。管理游戏库请参阅 [lunacli 使用指南](/features/cli/)。
+
+## 安装助手技能
+
+以下命令以 Codex 为例。`-g` 表示同一用户的各个项目都能使用这些技能。使用其他助手时，请将所有命令中的 `codex` 替换为[对应的助手标识](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)，例如 Claude Code 使用 `claude-code`。
+
+先查看当前助手的技能列表，来源和名称均相同的技能可以跳过。
+
+```bash
+npx --yes skills@latest list -g -a codex
+```
+
+安装 [LunaBox 插件开发技能](https://github.com/Saramanda9988/LunaBox-plugins/tree/main/skills/lunabox-plugin)和 [Umbra 发布技能](https://github.com/umbrae-lab/umbra-sdk/tree/main/skills/umbra-cli)。
+
+```bash
+npx --yes skills@latest add Saramanda9988/LunaBox-plugins --skill lunabox-plugin -g -a codex -y
+npx --yes skills@latest add umbrae-lab/umbra-sdk --skill umbra-cli -g -a codex -y
+```
+
+## 验证安装
+
+```bash
+lunabox-plugin --help
+umbra --version
+npx --yes skills@latest list -g -a codex
+```
+
+终端应显示 LunaBox 插件命令帮助和 Umbra 版本号，技能列表应包含 `lunabox-plugin` 和 `umbra-cli`。请助手逐项报告结果，验证到此结束。创建项目、登录账号、绑定插件和上传版本均需另行授权。
+
+如果列表显示 `Agents: not linked`，请检查两个技能目录下是否各有一份 `SKILL.md`。[Codex 会读取用户目录](https://developers.openai.com/codex/skills/#where-codex-loads-local-skills) `~/.agents/skills/` 中的技能。如果助手仍未识别新技能，请重启 Codex 后再次检查。
+
+## 下载失败时使用镜像
+
+如果 npm 官方源连接超时，可以为单次安装指定 npmmirror。此参数仅对当前命令生效，原有 npm 配置保持原样。
+
+```bash
+npm install --global --include=optional lunabox @umbrae-lab/cli --registry=https://registry.npmmirror.com
+```
+
+如果下载 `skills` 安装器时超时，将前文命令中的 `npx --yes` 替换为 `npx --yes --registry=https://registry.npmmirror.com`。
+
+技能仓库和插件模板来自 GitHub，npm 镜像仅提供 npm 包。如果 GitHub 连接超时，也可以将官方仓库的 ZIP 解压到本地，再将 `skills add` 后的仓库名替换为解压后的目录，例如 `./LunaBox-plugins-main`。详见 [Vercel Skills 支持的安装来源](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#source-formats)。
+
+完整示例见 [LunaBox 插件模板与开发指南](https://github.com/Saramanda9988/LunaBox-plugins/blob/main/README.zh-CN.md)和 [Umbra 插件发布指南](https://github.com/umbrae-lab/umbra-sdk/blob/main/docs/cli.md)。
